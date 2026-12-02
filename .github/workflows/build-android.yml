@@ -295,6 +295,19 @@ jobs:
           fi
           chmod +x android/gradlew
 
+      # AGP 9 has Kotlin built in and a new DSL; the AdMob plugin still applies kotlin-android
+      # and uses the old compileSdkVersion syntax, so keep the legacy behaviour for plugins.
+      - name: Gradle compatibility for Capacitor plugins (AdMob)
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROPS="android/gradle.properties"
+          touch "$PROPS"
+          sed -i -E '/^android\.builtInKotlin=/d; /^android\.newDsl=/d' "$PROPS"
+          printf '\nandroid.builtInKotlin=false\nandroid.newDsl=false\n' >> "$PROPS"
+          echo "=== $PROPS ==="
+          cat "$PROPS"
+
       # ✅ SET THE VERSION (uses VERSION_CODE / VERSION_NAME at the top)
       - name: Set app version
         shell: bash
