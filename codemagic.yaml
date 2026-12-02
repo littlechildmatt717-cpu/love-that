@@ -9,7 +9,7 @@ workflows:
       android_signing:
         - lovethat_keystore
       vars:
-        PACKAGE_NAME: "com.meetdating.app"
+        PACKAGE_NAME: "com.lovethat.app"
     scripts:
       - name: Install dependencies
         script: npm install

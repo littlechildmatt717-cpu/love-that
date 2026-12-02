@@ -1,6 +1,6 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
-  appId: 'com.meetdating.app',
+  appId: 'com.lovethat.app',
   appName: 'love that',
   webDir: 'dist',
   bundledWebRuntime: false,

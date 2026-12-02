@@ -11,7 +11,7 @@ Add `@capacitor/push-notifications` to package.json (same major version as your 
 ## 3. GitHub secret
 Repo → Settings → Secrets → Actions → new secret `GOOGLE_SERVICES_JSON_BASE64`:
 the base64 of your google-services.json (`base64 -w0 google-services.json`, or any online base64 encoder).
-The Capacitor `appId` must be `com.meetdating.app` to match that file.
+The Capacitor `appId` must be `com.lovethat.app` to match that file.
 
 ## 4. Firebase service account → Supabase
 Firebase console → Project settings → Service accounts → Generate new private key (project love-that).
