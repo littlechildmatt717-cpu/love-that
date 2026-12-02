@@ -111,7 +111,28 @@ jobs:
         run: |
           set -euo pipefail
           echo "Installing Android platform and build tools for API $COMPILE_SDK..."
-          sdkmanager "platform-tools" "platforms;android-${COMPILE_SDK}"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools"
+          if sdkmanager "platforms;android-${COMPILE_SDK}"; then
+            echo "Installed platforms;android-${COMPILE_SDK}"
+          elif sdkmanager "platforms;android-${COMPILE_SDK}.0"; then
+            echo "Installed platforms;android-${COMPILE_SDK}.0"
+          else
+            echo "::warning::Android API ${COMPILE_SDK} is not available from sdkmanager yet. Falling back to the newest available platform."
+            FALLBACK="$(sdkmanager --list 2>/dev/null | grep -oE 'platforms;android-[0-9]+ ' | sed -E 's/platforms;android-([0-9]+) /\1/' | sort -n | uniq | awk -v max="$COMPILE_SDK" '$1 < max' | tail -n 1)"
+            if [ -z "$FALLBACK" ]; then
+              echo "::error::Could not find any usable Android platform."
+              exit 1
+            fi
+            echo "Using Android API $FALLBACK instead of $COMPILE_SDK"
+            sdkmanager "platforms;android-${FALLBACK}"
+            if [ -f android/variables.gradle ]; then
+              sed -i -E "s/(compileSdkVersion[[:space:]]*=[[:space:]]*)[0-9]+/\1${FALLBACK}/; s/(targetSdkVersion[[:space:]]*=[[:space:]]*)[0-9]+/\1${FALLBACK}/" android/variables.gradle
+              grep -E 'compileSdkVersion|targetSdkVersion' android/variables.gradle
+            fi
+            COMPILE_SDK="$FALLBACK"
+            echo "COMPILE_SDK=$COMPILE_SDK" >> "$GITHUB_ENV"
+          fi
           echo "Installed Android SDK packages:"
           sdkmanager --list_installed | head -n 100
 
